@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#eef5ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>网约车雷达</title>
+<style>
+:root{--bg:#edf4fb;--ink:#152235;--muted:#718096;--blue:#1677ff;--glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.72);--shadow:0 18px 45px rgba(63,91,120,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(600px 360px at 90% -5%,#cfe7ff 0,transparent 65%),radial-gradient(520px 400px at -10% 30%,#fff 0,transparent 70%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif}
+.app{max-width:600px;margin:auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.85)}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#dcecff);box-shadow:0 9px 25px #9bbce233;position:relative}.logo:before{content:"";width:23px;height:23px;border:2px solid #2085ff;border-radius:50%;box-shadow:0 0 0 6px #2085ff12,0 0 0 11px #2085ff08}.logo:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#1684ff;box-shadow:0 0 13px #1684ff}.brand h1{font-size:21px;margin:0;letter-spacing:-.6px}.brand p{font-size:11px;color:var(--muted);margin:4px 0 0}.round{width:42px;height:42px;border-radius:50%;border:1px solid #fff;background:#ffffff7a;box-shadow:var(--shadow);font-size:18px}
+.location{padding:17px;border-radius:27px;display:flex;align-items:center;gap:13px}.locicon{width:48px;height:48px;border-radius:18px;background:linear-gradient(145deg,#51b1ff,#1477ff);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 10px 22px #1677ff35}.loctext{min-width:0;flex:1}.loclabel{font-size:12px;color:#74869b}.district{font-size:18px;font-weight:750;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.update{font-size:10px;color:#95a3b4;margin-top:5px}.refresh{border:0;background:#ffffff9c;padding:10px 12px;border-radius:15px;font-size:12px}
+.section{display:flex;align-items:center;justify-content:space-between;margin:22px 3px 11px}.section h2{margin:0;font-size:17px}.count{color:#8492a4;font-weight:500}.add{border:0;background:linear-gradient(135deg,#2d96ff,#126df0);color:#fff;padding:10px 15px;border-radius:17px;font-weight:700;box-shadow:0 10px 23px #1677ff2e}
+.list{display:flex;flex-direction:column;gap:9px}.place{display:flex;align-items:center;gap:12px;padding:12px;border-radius:23px}.picon{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;font-size:19px;flex:none}.blue{background:linear-gradient(145deg,#57b6ff,#2877f5)}.green{background:linear-gradient(145deg,#52df9a,#16a870)}.orange{background:linear-gradient(145deg,#ffc45c,#ff8b21)}.purple{background:linear-gradient(145deg,#ae82ff,#7651dc)}.pink{background:linear-gradient(145deg,#ff8fbe,#db4c8c)}.pbody{min-width:0;flex:1}.pname{font-size:15px;font-weight:750}.addr{font-size:11px;color:#8593a4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metrics{text-align:right}.distance{font-size:16px;font-weight:800}.eta{font-size:11px;color:#8795a6;margin-top:3px}.chev{font-size:18px;color:#9aa7b7}.empty{text-align:center;padding:34px 18px;border-radius:24px;color:#8795a6}.empty b{display:block;color:#304056;margin-bottom:6px}.nav{position:fixed;z-index:30;bottom:calc(env(safe-area-inset-bottom) + 10px);left:50%;transform:translateX(-50%);width:min(580px,calc(100% - 28px));height:68px;border-radius:26px;background:#ffffffb8;border:1px solid #fff;backdrop-filter:blur(30px);box-shadow:0 18px 45px #48627d2b;display:flex;justify-content:space-around;align-items:center}.nav button{border:0;background:transparent;color:#8b99aa;border-radius:18px;padding:7px 19px;font-size:10px}.nav button.active{background:#e5f1ff;color:#1477ff}.nav i{display:block;font-style:normal;font-size:20px;margin-bottom:3px}
+.modal{display:none;position:fixed;z-index:50;inset:0;background:#16304b38;align-items:flex-end;padding:10px}.modal.show{display:flex}.sheet{width:min(600px,100%);margin:auto;border-radius:30px;padding:20px;background:#f7fbffed;border:1px solid #fff;backdrop-filter:blur(30px);box-shadow:0 -15px 50px #31496122;max-height:92vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center}.sheet h3{margin:0;font-size:20px}.close{width:36px;height:36px;border:0;border-radius:50%;background:#eaf1f8;font-size:18px}.input{width:100%;height:50px;border:1px solid #dbe6f0;background:#ffffff9c;border-radius:17px;padding:0 15px;outline:0;color:var(--ink)}.input:focus{border-color:#5aa9ff;box-shadow:0 0 0 3px #1677ff12}.row{display:flex;gap:8px;margin-top:15px}.row .input{flex:1}.search{border:0;border-radius:17px;background:#1677ff;color:#fff;padding:0 16px}.results{margin-top:10px}.results button{display:flex;width:100%;border:0;text-align:left;padding:12px;border-radius:15px;background:#fff8;margin-bottom:6px;gap:10px;align-items:center}.results .rmain{min-width:0;flex:1}.results .rname{font-weight:700;font-size:14px}.results small{display:block;color:#8493a5;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.results .rdist{text-align:right;min-width:76px}.results .rdkm{font-size:14px;font-weight:800;color:#1677ff}.results .reta{font-size:10px;color:#8795a6;margin-top:3px}.label{font-size:12px;color:#718096;margin:14px 0 7px}.actions{display:flex;gap:8px;margin-top:16px}.actions button{height:48px;border:0;border-radius:17px;flex:1}.cancel{background:#e8eef5}.confirm{background:#1677ff;color:#fff;font-weight:700}.notice{font-size:11px;line-height:1.6;color:#8493a5;margin-top:10px}
+.groupbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 0 10px;scrollbar-width:none}.groupbar::-webkit-scrollbar{display:none}
+.chip{border:1px solid #fff;background:#ffffff8f;color:#738398;padding:9px 14px;border-radius:16px;white-space:nowrap;font-size:12px}.chip.active{background:#1677ff;color:#fff;box-shadow:0 8px 18px #1677ff25}.chip.addchip{background:#eef5fc;color:#1677ff}
+.addchoice{display:flex;gap:10px;margin-top:18px}.choice{flex:1;border:1px solid #fff;background:#fff9;border-radius:21px;padding:18px 12px;text-align:center;font-weight:700;color:#27374c}.choice .ci{font-size:26px;display:block;margin-bottom:7px}.choice small{display:block;color:#8493a5;font-weight:500;margin-top:4px}
+.setting-item{display:flex;align-items:center;justify-content:space-between;padding:15px 3px;border-bottom:1px solid #dce7f0}.setting-item:last-child{border-bottom:0}.setting-title{font-size:14px;font-weight:700}.setting-sub{font-size:11px;color:#8a98a8;margin-top:4px}.status-dot{width:9px;height:9px;border-radius:50%;background:#22b573;box-shadow:0 0 0 5px #22b57316}
+.toast{position:fixed;z-index:90;left:50%;bottom:95px;transform:translate(-50%,15px);opacity:0;background:#203044eF;color:#fff;padding:10px 15px;border-radius:14px;font-size:12px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){body{padding:20px}.app{border-radius:35px;min-height:calc(100vh - 40px);box-shadow:0 25px 90px #40566f30}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo"></div><div><h1>网约车雷达</h1><p>距离 · 时间 · 回程方向</p></div></div><button class="round" id="settings">⚙︎</button></header>
+<section class="location glass"><div class="locicon">⌖</div><div class="loctext"><div class="loclabel">当前所在位置</div><div class="district" id="district">正在定位…</div><div class="update" id="update">允许定位后自动更新</div></div><button class="refresh" id="refresh">刷新</button></section>
+<div class="section"><h2>收藏地点 <span class="count" id="count">(0)</span></h2><button class="add" id="add">＋ 添加</button></div>
+<div class="groupbar" id="groupbar"></div>
+<div id="list" class="list"></div>
+<div class="notice" style="text-align:center;margin-top:12px">按当前驾车距离由近到远排列 · 云端数据自动同步</div>
+</div>
+<nav class="nav"><button class="active"><i>◉</i>雷达</button><button id="fav"><i>☆</i>收藏</button><button id="settings2"><i>●</i>设置</button></nav>
+
+<div class="modal" id="addModal"><div class="sheet">
+<div class="sheethead"><h3>添加</h3><button class="close" data-close="addModal">×</button></div>
+<div class="addchoice">
+<button class="choice" id="choosePlace"><span class="ci">⌖</span>添加收藏地点<small>搜索并保存常用地址</small></button>
+<button class="choice" id="chooseGroup"><span class="ci">▣</span>新建收藏分组<small>自己命名、自己管理</small></button>
+</div></div></div>
+
+<div class="modal" id="placeModal"><div class="sheet"><div class="sheethead"><h3>添加收藏地点</h3><button class="close" data-close="placeModal">×</button></div>
+<div class="row"><input class="input" id="q" placeholder="搜索地点 / 地址"><button class="search" id="search">搜索</button></div><div class="results" id="results"></div>
+<div class="label">收藏点名称</div><input class="input" id="name" placeholder="例如：天河回程点">
+<div class="label">所属分组</div><select class="input" id="groupSelect"><option value="">未分组</option></select>
+<div class="label">地址</div><input class="input" id="address" placeholder="搜索后自动填写">
+<div class="notice">所在区自动识别，不需要手动选择。</div>
+<div class="actions"><button class="cancel" data-close="placeModal">取消</button><button class="confirm" id="save">添加收藏</button></div></div></div>
+
+<div class="modal" id="groupModal"><div class="sheet"><div class="sheethead"><h3>新建收藏分组</h3><button class="close" data-close="groupModal">×</button></div>
+<div class="label">分组名称</div><input class="input" id="groupName" placeholder="例如：深圳">
+<div class="notice">分组名称由你自己定义。创建后，点击分组会自动筛选其中的收藏地点。</div>
+<div class="actions"><button class="cancel" data-close="groupModal">取消</button><button class="confirm" id="saveGroup">创建分组</button></div></div></div>
+
+<div class="modal" id="settingsModal"><div class="sheet"><div class="sheethead"><h3>设置</h3><button class="close" data-close="settingsModal">×</button></div>
+<div class="setting-item"><div><div class="setting-title">云端数据同步</div><div class="setting-sub">Supabase 云端自动同步，iPhone / Android 共用</div></div><span class="status-dot"></span></div>
+<div class="setting-item"><div><div class="setting-title">高德地图服务</div><div class="setting-sub">已由服务器配置，无需在手机上绑定</div></div><span class="status-dot"></span></div>
+<div class="setting-item"><div><div class="setting-title">定位</div><div class="setting-sub">根据当前手机位置计算驾车距离和时间</div></div><button class="refresh" id="settingsLocate">刷新</button></div>
+<div class="setting-item"><div><div class="setting-title">关于网约车雷达</div><div class="setting-sub">双人云端版 · iPhone / Android</div></div><span class="setting-sub">V3</span></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL='https://uypplaiktfdqmpjsgdxo.supabase.co';
+const SUPABASE_KEY='sb_publishable_rhmTlTv4KwP_AfcTj9qRNw_VBYcCxhl';
+const REST=SUPABASE_URL+'/rest/v1';
+const HEADERS={
+  'apikey':SUPABASE_KEY,
+  'Authorization':'Bearer '+SUPABASE_KEY,
+  'Content-Type':'application/json'
+};
+let data=[], groups=[], pos=null, selected=null, activeGroup='all';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function open(id){$(id).classList.add('show')} function close(id){$(id).classList.remove('show')}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
+$('add').onclick=()=>open('addModal');
+$('settings').onclick=()=>open('settingsModal');
+$('settings2').onclick=()=>open('settingsModal');
+$('choosePlace').onclick=()=>{close('addModal');open('placeModal');populateGroupSelect()};
+$('chooseGroup').onclick=()=>{close('addModal');open('groupModal');$('groupName').focus()};
+$('settingsLocate').onclick=()=>{close('settingsModal');locate()};
+$('fav').onclick=()=>document.querySelector('.section').scrollIntoView({behavior:'smooth'});
+
+async function api(path, options={}){
+  const r=await fetch(REST+path,{...options,headers:{...HEADERS,...(options.headers||{})},cache:'no-store'});
+  if(!r.ok){let msg='';try{msg=await r.text()}catch(_){} throw new Error(msg||('HTTP '+r.status))}
+  const text=await r.text();
+  return text?JSON.parse(text):[];
+}
+
+function dbPlace(p){
+  return {
+    id:p.id,
+    group_id:p.groupId||null,
+    name:p.name,
+    address:p.address||'',
+    latitude:Number(p.lat),
+    longitude:Number(p.lng),
+    created_at:p.createdAt?new Date(p.createdAt).toISOString():new Date().toISOString()
+  };
+}
+function fromDbPlace(p){
+  return {
+    id:p.id,
+    groupId:p.group_id||'',
+    name:p.name,
+    address:p.address||'',
+    lat:Number(p.latitude),
+    lng:Number(p.longitude),
+    createdAt:p.created_at?Date.parse(p.created_at):Date.now(),
+    icon:'⌖',
+    color:'blue'
+  };
+}
+
+async function load(){
+  try{
+    const [pg,gg]=await Promise.all([
+      api('/favorite_places?select=*&order=created_at.asc'),
+      api('/favorite_groups?select=*&order=created_at.asc')
+    ]);
+    groups=(gg||[]).map(g=>({id:g.id,name:g.name,createdAt:g.created_at?Date.parse(g.created_at):Date.now()}));
+    data=(pg||[]).map(fromDbPlace);
+    renderGroups();populateGroupSelect();render();
+  }catch(e){
+    console.error(e);
+    toast('云端数据暂时无法读取');
+  }
+}
+
+async function saveCloud(place){
+  const body=dbPlace(place);
+  await api('/favorite_places?on_conflict=id',{
+    method:'POST',
+    headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify(body)
+  });
+  return {ok:true};
+}
+async function removeCloud(id){
+  await api('/favorite_places?id=eq.'+encodeURIComponent(id),{
+    method:'DELETE',
+    headers:{'Prefer':'return=minimal'}
+  });
+}
+
+function renderGroups(){
+  const bar=$('groupbar');
+  bar.innerHTML='<button class="chip '+(activeGroup==='all'?'active':'')+'" data-group="all">全部</button>';
+  groups.forEach(g=>{
+    const b=document.createElement('button');
+    b.className='chip '+(activeGroup===g.id?'active':'');
+    b.dataset.group=g.id;b.textContent=g.name;
+    b.onclick=()=>{activeGroup=g.id;renderGroups();render()};
+    b.oncontextmenu=e=>{e.preventDefault();editGroup(g)};
+    bar.appendChild(b);
+  });
+  const add=document.createElement('button');
+  add.className='chip addchip';add.textContent='＋';
+  add.onclick=()=>open('groupModal');bar.appendChild(add);
+  bar.querySelector('[data-group="all"]').onclick=()=>{activeGroup='all';renderGroups();render()};
+}
+
+function populateGroupSelect(){
+  const s=$('groupSelect'); if(!s)return;
+  s.innerHTML='<option value="">未分组</option>'+groups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('');
+}
+
+async function saveGroupCloud(group){
+  await api('/favorite_groups?on_conflict=id',{
+    method:'POST',
+    headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify({
+      id:group.id,name:group.name,
+      created_at:group.createdAt?new Date(group.createdAt).toISOString():new Date().toISOString()
+    })
+  });
+  return {ok:true};
+}
+async function deleteGroupCloud(id){
+  await api('/favorite_groups?id=eq.'+encodeURIComponent(id),{
+    method:'DELETE',
+    headers:{'Prefer':'return=minimal'}
+  });
+}
+
+async function editGroup(g){
+  const n=prompt('修改分组名称',g.name); if(n===null)return;
+  const name=n.trim(); if(!name)return toast('分组名称不能为空');
+  if(groups.some(x=>x.id!==g.id&&x.name===name))return toast('这个分组已经存在');
+  const old=g.name;g.name=name;
+  try{
+    await saveGroupCloud(g);
+    renderGroups();populateGroupSelect();render();toast('分组已修改');
+  }catch(e){g.name=old;toast('分组修改失败')}
+}
+
+$('saveGroup').onclick=async()=>{
+  const name=$('groupName').value.trim();
+  if(!name)return toast('请输入分组名称');
+  if(groups.some(g=>g.name===name))return toast('这个分组已经存在');
+  const g={id:crypto.randomUUID(),name,createdAt:Date.now()};
+  try{
+    await saveGroupCloud(g);groups.push(g);
+    $('groupName').value='';close('groupModal');
+    renderGroups();populateGroupSelect();toast('分组已创建');
+  }catch(e){
+    console.error(e);toast('分组保存失败，请检查 Supabase 设置');
+  }
+};
+
+function render(){
+  const visible=activeGroup==='all'?data:data.filter(p=>p.groupId===activeGroup);
+  $('count').textContent='('+visible.length+' )'.replace(' ','');
+  $('list').innerHTML='';
+  if(!visible.length){
+    $('list').innerHTML='<div class="empty glass"><b>还没有收藏地点</b>点击「添加」保存一个你经常去的地方</div>';
+    return;
+  }
+  visible.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));
+  visible.forEach(p=>{
+    const d=p.distance==null?'—':p.distance<1000?Math.round(p.distance)+' m':(p.distance/1000).toFixed(1)+' km';
+    const t=p.duration==null?'计算中':Math.max(1,Math.round(p.duration/60))+' 分钟';
+    const el=document.createElement('div');
+    el.className='place glass';
+    el.innerHTML=`<div class="picon ${p.color||'blue'}">${p.icon||'⌖'}</div><div class="pbody"><div class="pname">${esc(p.name)}</div><div class="addr">${esc(p.district||'')} · ${esc(p.address||'')}</div></div><div class="metrics"><div class="distance">${d}</div><div class="eta">驾车约 ${t}</div></div><div class="chev">›</div>`;
+    el.onclick=()=>{
+      if(p.lng&&p.lat)location.href=`https://uri.amap.com/navigation?to=${p.lng},${p.lat},${encodeURIComponent(p.name)}&mode=car&src=rideRadar`;
+    };
+    $('list').appendChild(el);
+  });
+}
+
+function locate(){
+  if(!navigator.geolocation){toast('浏览器不支持定位');return}
+  $('district').textContent='正在定位…';
+  navigator.geolocation.getCurrentPosition(async p=>{
+    pos={lng:p.coords.longitude,lat:p.coords.latitude};
+    $('district').textContent='正在识别所在区…';
+    $('update').textContent='已定位 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    try{
+      const rr=await fetch('/api/amap?action=regeo&location='+encodeURIComponent(pos.lng+','+pos.lat),{cache:'no-store'});
+      const jj=await rr.json();$('district').textContent=jj.district||jj.city||'当前位置';
+    }catch(e){$('district').textContent='当前位置'}
+    await routeAll();
+  },()=>{
+    $('district').textContent='定位失败';
+    $('update').textContent='请允许 Safari / Chrome 使用定位';
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+}
+
+async function routeAll(){
+  if(!pos||!data.length){render();return}
+  await Promise.all(data.map(async p=>{
+    if(!p.lng||!p.lat)return;
+    try{
+      const r=await fetch('/api/amap?action=drive&origin='+encodeURIComponent(pos.lng+','+pos.lat)+'&destination='+encodeURIComponent(p.lng+','+p.lat),{cache:'no-store'});
+      const j=await r.json();
+      if(j.ok){p.distance=Number(j.distance);p.duration=Number(j.duration);}
+    }catch(e){}
+  }));
+  data.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));
+  render();
+}
+
+$('refresh').onclick=locate;
+$('search').onclick=()=>searchPOI($('q').value);
+$('q').onkeydown=e=>e.key==='Enter'&&searchPOI(e.target.value);
+
+function searchPOI(q){
+  if(!q)return;
+  if(!pos){toast('正在获取当前位置，请稍后再搜索');locate();return}
+  $('results').innerHTML='<div class="notice">正在搜索附近地点…</div>';
+  fetch('/api/amap?action=search&keywords='+encodeURIComponent(q),{cache:'no-store'})
+  .then(r=>r.json()).then(async j=>{
+    const arr=(j.pois||[]).filter(p=>p.lng&&p.lat);
+    $('results').innerHTML='';
+    if(!arr.length){$('results').innerHTML='<div class="notice">没有找到相关地点</div>';return}
+    arr.forEach(p=>{
+      p._straight=haversine(pos.lat,pos.lng,Number(p.lat),Number(p.lng));
+      p._distance=null;p._duration=null;
+    });
+    arr.sort((a,b)=>a._straight-b._straight);
+    renderSearchResults(arr);
+    await Promise.all(arr.map(async p=>{
+      try{
+        const r=await fetch('/api/amap?action=drive&origin='+encodeURIComponent(pos.lng+','+pos.lat)+'&destination='+encodeURIComponent(p.lng+','+p.lat),{cache:'no-store'});
+        const d=await r.json();
+        if(d.ok){p._distance=Number(d.distance);p._duration=Number(d.duration)}
+      }catch(e){}
+      renderSearchResults(arr);
+    }));
+    arr.sort((a,b)=>(a._distance??a._straight)-(b._distance??b._straight));
+    renderSearchResults(arr);
+  }).catch(()=>toast('地点搜索失败，请稍后再试'));
+}
+
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371000,rad=Math.PI/180;
+  const dLat=(lat2-lat1)*rad,dLon=(lon2-lon1)*rad;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function fmtDist(m){return m==null?'计算中':m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km'}
+function fmtTime(sec){return sec==null?'':('驾车约 '+Math.max(1,Math.round(sec/60))+' 分钟')}
+function renderSearchResults(arr){
+  $('results').innerHTML='';
+  arr.forEach(p=>{
+    const b=document.createElement('button');
+    const dm=p._distance??p._straight;
+    const tag=p._distance==null?'附近约':'驾车约';
+    b.innerHTML=`<div class="rmain"><div class="rname">${esc(p.name)}</div><small>${esc(p.district||'')}${p.address?' · '+esc(p.address):''}</small></div><div class="rdist"><div class="rdkm">${fmtDist(dm)}</div><div class="reta">${p._distance!=null?fmtTime(p._duration):tag}</div></div>`;
+    b.onclick=()=>{
+      selected=p;
+      $('name').value=p.name;
+      $('address').value=p.address||p.name;
+      $('results').innerHTML='<div class="notice">已选择 '+esc(p.name)+' · '+fmtDist(p._distance??p._straight)+'</div>';
+    };
+    $('results').appendChild(b);
+  });
+}
+
+$('save').onclick=async()=>{
+  if(!selected){toast('请先搜索并选择地址');return}
+  const gid=$('groupSelect').value;
+  const p={
+    id:crypto.randomUUID(),
+    name:$('name').value.trim()||selected.name,
+    address:$('address').value.trim()||selected.address||selected.name,
+    lng:Number(selected.lng),lat:Number(selected.lat),
+    district:selected.district||'',
+    groupId:gid||'',
+    icon:'⌖',color:'blue',createdAt:Date.now()
+  };
+  try{
+    await saveCloud(p);
+    data.push(p);
+    close('placeModal');
+    $('name').value='';$('address').value='';$('q').value='';$('results').innerHTML='';selected=null;
+    render();toast('已添加并同步');routeAll();
+  }catch(e){
+    console.error(e);toast('保存失败，请检查 Supabase 设置');
+  }
+};
+
+load();locate();
+
+</script>
+</body></html>
